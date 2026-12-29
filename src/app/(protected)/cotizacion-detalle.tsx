@@ -1,0 +1,15 @@
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useAuth } from '../../auth'; import { apiRequest, explainError } from '../../api'; import { BrandHeader } from '../../components/BrandHeader'; import { colors, styles } from '../../ui';
+export default function CotizacionDetalleScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>(); const router = useRouter(); const { token, session, signOut } = useAuth(); const [data, setData] = useState<any>(null); const [busy, setBusy] = useState(true); const [error, setError] = useState('');
+  useEffect(() => { let alive = true; (async () => { try { const r = await apiRequest(`/cotizaciones/${id}`, token ?? undefined); if (alive) setData(r.data); } catch (e) { if (alive) setError(explainError(e)); } finally { if (alive) setBusy(false); } })(); return () => { alive = false; }; }, [id, token]);
+  return <View style={styles.safe}><BrandHeader onSignOut={() => { void signOut(); }} /><ScrollView style={styles.page} contentContainerStyle={{ padding: 20, paddingBottom: 30 }}><Pressable onPress={() => router.back()}><Text style={{ color: colors.blue, fontWeight: '800' }}>‹  Volver a cotizaciones</Text></Pressable>{busy ? <ActivityIndicator color={colors.blue} style={{ marginTop: 35 }} /> : error ? <Text style={styles.error}>{error}</Text> : data && <>
+    <Text style={styles.eyebrow}>COTIZACIÓN</Text><Text style={styles.title}>{data.prefix} {data.number}</Text><Text style={styles.muted}>{data.customer?.name} · {new Date(`${data.date}T12:00:00`).toLocaleDateString('es-CO')}</Text>
+    <View style={styles.card}><Text style={styles.eyebrow}>DETALLE</Text>{(data.details ?? []).map((line: any) => <View key={line.id} style={{ paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}><Text style={styles.moduleTitle}>{line.name}</Text><Text style={styles.muted}>{line.refere} · {line.quantity} × {money(line.unit_price)} · IVA {line.tax_rate}%</Text></View>)}<Text style={[styles.sectionTitle, { textAlign: 'right' }]}>Total {money(data.payable)}</Text></View>
+    {data.detail ? <View style={styles.card}><Text style={styles.eyebrow}>OBSERVACIÓN</Text><Text style={styles.muted}>{data.detail}</Text></View> : null}
+    <View style={{ flexDirection: 'row', gap: 9 }}>{session?.permisos?.cotizaciones?.editar && data.editable && <Pressable onPress={() => router.push({ pathname: '/(protected)/cotizacion-form', params: { id: String(data.id) } })} style={[styles.buttonOutline, { flex: 1, alignItems: 'center' }]}><Text style={styles.buttonOutlineText}>Editar</Text></Pressable>}{data.has_pending && <Pressable onPress={() => router.push({ pathname: '/(protected)/factura-form', params: { codord: String(data.id) } })} style={[styles.button, { flex: 1, marginTop: 0 }]}><Text style={styles.buttonText}>Facturar pendientes</Text></Pressable>}</View>
+  </>}</ScrollView></View>;
+}
+function money(value: any) { return Number(value ?? 0).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 2 }); }

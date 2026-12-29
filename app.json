@@ -1,15 +1,22 @@
 {
   "expo": {
-    "name": "chellnova-mobile-app",
-    "slug": "chellnova-mobile-app",
+    "name": "Chellnova",
+    "slug": "app-chellnova",
+    "scheme": "chellnova",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "co.compuchelle.chellnova"
     },
     "android": {
+      "package": "co.compuchelle.chellnova",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -20,6 +27,23 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "23fad43a-8a24-4d9b-a976-7f16c55f6056"
+      }
+    },
+    "owner": "compuchelles-team",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/23fad43a-8a24-4d9b-a976-7f16c55f6056"
     }
   }
 }
